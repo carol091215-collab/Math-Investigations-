@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagonals of polygons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: sticky score bar; two columns on wide screens (diagram + data left, questions right); one column on phones */
+  --bg:#eef2f5; --paper:#ffffff; --ink:#17222d; --muted:#566573; --line:#d5dde4;
+  --accent:#0d6276; --accent-ink:#ffffff; --accent-soft:#e1eff2;
+  --tri:#d6613a; --shape:#7cc4b6; --c3:#e9a23b; --grid:#e3e9ee;
+  --good:#24774a; --good-soft:#e3f2e8; --warn:#9a5a06; --warn-soft:#fbf0db; --bad:#b0362c; --bad-soft:#fbe8e5;
+  --display:"Bricolage Grotesque", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f151b; --paper:#172029; --ink:#e4ebf1; --muted:#9aa9b7; --line:#2b3846;
+    --accent:#5cc1d4; --accent-ink:#0b1a20; --accent-soft:#15303a;
+    --tri:#e8815d; --shape:#3d8f80; --c3:#e0a24a; --grid:#1f2a35;
+    --good:#72cf98; --good-soft:#163025; --warn:#e8b45e; --warn-soft:#33281a; --bad:#f28a80; --bad-soft:#3a1f1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f151b; --paper:#172029; --ink:#e4ebf1; --muted:#9aa9b7; --line:#2b3846;
+  --accent:#5cc1d4; --accent-ink:#0b1a20; --accent-soft:#15303a;
+  --tri:#e8815d; --shape:#3d8f80; --c3:#e0a24a; --grid:#1f2a35;
+  --good:#72cf98; --good-soft:#163025; --warn:#e8b45e; --warn-soft:#33281a; --bad:#f28a80; --bad-soft:#3a1f1c;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0;letter-spacing:-0.01em}
+h1{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.15}
+h2{font-size:1.3rem}
+h3{font-size:1.05rem}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+.scorebar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.scorebar .wrap{display:flex;align-items:center;gap:16px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.scorebar .name{font-family:var(--display);font-weight:700;font-size:1rem;flex:1 1 200px}
+.score{display:flex;align-items:center;gap:12px;flex:1 1 280px}
+.score-num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.meter{flex:1;height:10px;border-radius:5px;background:var(--grid);overflow:hidden;min-width:100px}
+.meter span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+@media (prefers-reduced-motion: reduce){.meter span{transition:none}}
+
+header.intro{padding:28px 0 8px}
+.kicker{font-size:.82rem;font-weight:700;color:var(--accent);letter-spacing:.04em;margin-bottom:6px}
+header.intro p.lede{margin-top:12px;max-width:68ch}
+.howto{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.howto span{font-size:.86rem;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;padding:20px 0 48px;align-items:start}
+@media (max-width:880px){.layout{grid-template-columns:1fr}}
+.side{position:sticky;top:70px;display:grid;gap:16px}
+@media (max-width:880px){.side{position:static}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{font-size:1rem;margin-bottom:10px}
+.diagram{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border-radius:8px;border:1px solid var(--line)}
+.diagram svg{display:block;width:100%;height:auto;max-height:380px}
+.stage{display:flex;align-items:center;gap:12px;margin-top:12px}
+.stage label{font-weight:700;white-space:nowrap}
+.stage input[type=range]{flex:1;accent-color:var(--accent)}
+.stage output{font-variant-numeric:tabular-nums;font-weight:700;min-width:2ch;text-align:right}
+.caption{margin-top:8px;color:var(--muted);font-size:.92rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.tablewrap{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.data th{background:var(--accent-soft);font-weight:700}
+table.data td.q{color:var(--muted)}
+
+main.questions{display:grid;gap:28px}
+.sec-head{display:grid;gap:6px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.sec-head p{color:var(--muted);max-width:68ch}
+.sec{display:grid;gap:0}
+.part{display:grid;gap:12px;padding:18px 0 18px 16px;border-bottom:1px solid var(--line);border-left:4px solid var(--line);border-radius:0}
+.part[data-status="correct"]{border-left-color:var(--good)}
+.part[data-status="partial"]{border-left-color:var(--warn)}
+.part[data-status="wrong"]{border-left-color:var(--bad)}
+.part[data-status="revealed"]{border-left-color:var(--muted)}
+.part[data-status="self"]{border-left-color:var(--accent)}
+.part-head{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.part-label{font-family:var(--display);font-weight:700}
+.marks{font-size:.82rem;font-weight:700;color:var(--muted);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.part[data-status="correct"] .marks{color:var(--good);border-color:var(--good)}
+.part[data-status="partial"] .marks{color:var(--warn);border-color:var(--warn)}
+.part[data-status="self"] .marks{color:var(--accent);border-color:var(--accent)}
+.prompt strong{font-weight:700}
+.cmd{color:var(--accent);font-weight:700}
+
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px}
+.fields.wide{grid-template-columns:1fr}
+.field{display:grid;gap:4px;grid-template-rows:1fr auto}
+.field label{align-self:end}
+.field label{font-size:.88rem;color:var(--muted)}
+.field input,.part textarea{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.part textarea{min-height:120px;resize:vertical;line-height:1.5}
+.field input:focus,.part textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field.ok input{border-color:var(--good)}
+.field.no input{border-color:var(--bad)}
+.helper{font-size:.84rem;color:var(--muted)}
+.err{font-size:.84rem;color:var(--bad);min-height:0}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:.92rem;font-weight:700;border-radius:8px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost.armed{border-color:var(--bad);color:var(--bad)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+
+.feedback:empty{display:none}
+.feedback{border-radius:8px;padding:10px 12px;font-size:.95rem;display:grid;gap:4px}
+.feedback.good{background:var(--good-soft);color:var(--good)}
+.feedback.partial{background:var(--warn-soft);color:var(--warn)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.feedback.info{background:var(--accent-soft);color:var(--ink)}
+.feedback b{font-weight:700}
+.feedback .hint{color:var(--ink)}
+.model{background:var(--accent-soft);border-radius:8px;padding:12px 14px;display:grid;gap:6px}
+.model .tag{font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.checklist{display:grid;gap:8px}
+.checklist .tag{font-size:.88rem;font-weight:700}
+.checklist label{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;cursor:pointer}
+.checklist input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.selfscore{font-size:.9rem;font-weight:700;color:var(--accent)}
+
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+textarea.summary{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;min-height:160px;background:var(--bg)}
+.results .sec-head{border-bottom-color:var(--accent)}
+.score-link{font-size:.92rem;font-weight:700;color:var(--accent);white-space:nowrap}
+
+</style>
+</head>
+<body>
+<div class="scorebar">
+  <div class="wrap">
+    <span class="name" id="ws-name">Diagonals of polygons</span>
+    <div class="score">
+      <span class="score-num" id="score-num">0 marks</span>
+      <div class="meter" id="meter-wrap" role="progressbar" aria-label="Marks earned" aria-valuemin="0" aria-valuenow="0" aria-valuemax="0"><span id="meter"></span></div>
+    </div>
+    <a class="score-link" href="index.html">← All investigations</a>
+    <a class="score-link" href="#results">Copy my results</a>
+    <button class="btn ghost" id="reset" type="button">Start again</button>
+  </div>
+</div>
+<div class="wrap">
+  <header class="intro">
+    <p class="kicker" id="ws-kicker"></p>
+    <h1 id="ws-title">Diagonals of polygons</h1>
+    <p class="lede" id="ws-lede"></p>
+    <div class="howto">
+      <span>Number and rule boxes are marked automatically</span>
+      <span>Written answers: compare with the model, then tick what you included</span>
+      <span>Showing an answer scores 0 for that part</span>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="side">
+      <div class="panel">
+        <h2>The shapes</h2>
+        <div class="diagram" id="ws-diagram"></div>
+        <div class="stage">
+          <label for="stage" id="stage-label">Stage</label>
+          <input type="range" id="stage" step="1">
+          <output id="stage-out" for="stage"></output>
+        </div>
+        <p class="caption" id="ws-caption"></p>
+        <div class="legend" id="ws-legend"></div>
+      </div>
+      <div class="panel">
+        <h2>Data</h2>
+        <div class="tablewrap" id="ws-table"></div>
+      </div>
+    </aside>
+    <main class="questions" id="ws-questions"></main>
+  </div>
+</div>
+<footer>
+  <div class="wrap">
+    <span>Your answers are saved in this browser only. Marks for written parts are your own judgement against the model answer.</span>
+    <span>MYP Mathematics · Criterion B investigation</span>
+  </div>
+</footer>
+<script>
+(function(global){
+  "use strict";
+
+  /* ---------- maths input: a small safe parser (no eval) ---------- */
+  function normalise(src){
+    let s = String(src).trim();
+    if (/^-?\d+,\d+$/.test(s)) s = s.replace(",", ".");
+    s = s.replace(/[−–—]/g, "-").replace(/[×·⋅]/g, "*").replace(/÷/g, "/")
+         .replace(/²/g, "^2").replace(/³/g, "^3").replace(/\*\*/g, "^").replace(/\s+/g, "").toLowerCase();
+    const i = s.lastIndexOf("=");
+    if (i >= 0) s = s.slice(i + 1);
+    return s;
+  }
+  function tokenize(s){
+    const raw = [];
+    let i = 0;
+    while (i < s.length){
+      const c = s[i];
+      if (/[0-9.]/.test(c)){
+        let j = i;
+        while (j < s.length && /[0-9.]/.test(s[j])) j++;
+        const v = s.slice(i, j);
+        if (v === "." || (v.match(/\./g) || []).length > 1) throw new Error("number");
+        raw.push({k:"num", v:parseFloat(v)}); i = j;
+      } else if (c === "n"){ raw.push({k:"var"}); i++; }
+      else if ("+-*/^()".indexOf(c) >= 0){ raw.push({k:c}); i++; }
+      else throw new Error("char");
+    }
+    const out = [];
+    for (const b of raw){
+      const a = out[out.length - 1];
+      if (a && (a.k === "num" || a.k === "var" || a.k === ")") && (b.k === "num" || b.k === "var" || b.k === "(")) out.push({k:"*"});
+      out.push(b);
+    }
+    return out;
+  }
+  function parse(src){
+    const toks = tokenize(normalise(src));
+    let p = 0, usesN = false;
+    if (!toks.length) throw new Error("empty");
+    const peek = () => toks[p];
+    function expr(){
+      let node = term();
+      while (peek() && (peek().k === "+" || peek().k === "-")){
+        const op = toks[p++].k, l = node, r = term();
+        node = op === "+" ? (x => l(x) + r(x)) : (x => l(x) - r(x));
+      }
+      return node;
+    }
+    function term(){
+      let node = unary();
+      while (peek() && (peek().k === "*" || peek().k === "/")){
+        const op = toks[p++].k, l = node, r = unary();
+        node = op === "*" ? (x => l(x) * r(x)) : (x => l(x) / r(x));
+      }
+      return node;
+    }
+    function unary(){
+      if (peek() && peek().k === "-"){ p++; const u = unary(); return x => -u(x); }
+      if (peek() && peek().k === "+"){ p++; return unary(); }
+      return power();
+    }
+    function power(){
+      const b = primary();
+      if (peek() && peek().k === "^"){ p++; const e = unary(); return x => Math.pow(b(x), e(x)); }
+      return b;
+    }
+    function primary(){
+      const t = peek();
+      if (!t) throw new Error("end");
+      if (t.k === "num"){ p++; return () => t.v; }
+      if (t.k === "var"){ p++; usesN = true; return x => x; }
+      if (t.k === "("){ p++; const e = expr(); if (!peek() || peek().k !== ")") throw new Error("paren"); p++; return e; }
+      throw new Error("token");
+    }
+    const f = expr();
+    if (p !== toks.length) throw new Error("trailing");
+    return {f, usesN};
+  }
+  function readNumber(src){
+    const r = parse(src);
+    if (r.usesN) throw new Error("hasN");
+    const v = r.f(0);
+    if (!isFinite(v)) throw new Error("nan");
+    return v;
+  }
+  function close(a, b, rel){
+    rel = rel == null ? 1e-6 : rel;
+    if (b === 0) return Math.abs(a) <= rel;
+    return Math.abs(a - b) <= rel * Math.abs(b);
+  }
+  function exprMatches(src, target, ns){
+    const r = parse(src);
+    return ns.every(n => { const v = r.f(n); return isFinite(v) && close(v, target(n), 1e-6); });
+  }
+
+  /* ---------- storage (optional convenience) ---------- */
+  function store(key){
+    return {
+      load(){ try { return JSON.parse(localStorage.getItem(key) || "null"); } catch(e){ return null; } },
+      save(v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch(e){} },
+      clear(){ try { localStorage.removeItem(key); } catch(e){} }
+    };
+  }
+
+  /* ---------- DOM helpers ---------- */
+  function el(tag, attrs, html){
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs){ if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  const plural = m => m + (m === 1 ? " mark" : " marks");
+
+  function initWorksheet(spec){
+    const st = store("inv-ws-" + spec.id);
+    const saved = st.load() || {inputs:{}, parts:{}};
+    const state = {inputs: saved.inputs || {}, parts: saved.parts || {}};
+    const parts = [];
+    let total = 0;
+
+    document.title = spec.title;
+    document.getElementById("ws-name").textContent = spec.title;
+    document.getElementById("ws-kicker").textContent = spec.kicker;
+    document.getElementById("ws-title").textContent = spec.title;
+    document.getElementById("ws-lede").innerHTML = spec.intro;
+    document.getElementById("ws-table").innerHTML = spec.table;
+    if (spec.legend) document.getElementById("ws-legend").innerHTML = spec.legend;
+
+    // stage control
+    const range = document.getElementById("stage");
+    const out = document.getElementById("stage-out");
+    document.getElementById("stage-label").textContent = spec.stageLabel || "Stage";
+    range.min = spec.stageMin; range.max = spec.stageMax; range.value = spec.stageStart || spec.stageMin;
+    function drawStage(){
+      const k = +range.value;
+      out.textContent = k;
+      document.getElementById("ws-diagram").innerHTML = spec.draw(k);
+      document.getElementById("ws-caption").textContent = spec.caption(k);
+    }
+    range.addEventListener("input", drawStage);
+    drawStage();
+
+    function persist(){ st.save(state); }
+    function updateScore(){
+      let earned = 0;
+      parts.forEach(p => { earned += (state.parts[p.id] && state.parts[p.id].earned) || 0; });
+      document.getElementById("score-num").textContent = earned + " / " + total + " marks";
+      document.getElementById("meter").style.width = (total ? 100 * earned / total : 0) + "%";
+      document.getElementById("meter-wrap").setAttribute("aria-valuenow", earned);
+      document.getElementById("meter-wrap").setAttribute("aria-valuemax", total);
+    }
+    function setPart(p, earned, status){
+      state.parts[p.id] = Object.assign(state.parts[p.id] || {}, {earned, status});
+      p.node.dataset.status = status;
+      p.marksNode.textContent = (status === "unchecked") ? plural(p.marks) : (earned + " / " + plural(p.marks));
+      persist(); updateScore();
+    }
+    function inputField(p, f, idx){
+      const id = spec.id + "-" + p.id + "-" + idx;
+      const w = el("div", {class:"field"});
+      const lab = el("label", {for:id}, f.label);
+      const inp = el("input", {id, type:"text", autocomplete:"off", spellcheck:"false", inputmode: f.inputmode || "text"});
+      inp.value = state.inputs[id] || "";
+      inp.addEventListener("input", () => { state.inputs[id] = inp.value; w.classList.remove("ok","no"); p.err.textContent = ""; persist(); });
+      w.append(lab, inp);
+      return {wrap:w, input:inp, id};
+    }
+    function feedback(p, kind, html){
+      p.fb.className = "feedback " + kind;
+      p.fb.innerHTML = html;
+    }
+    function lockAnswerButton(p){
+      if (p.showBtn){ p.showBtn.disabled = true; }
+    }
+
+    function buildAuto(p){
+      // types: num, expr, custom
+      const grid = el("div", {class: "fields" + (p.type === "expr" ? " wide" : "")});
+      p.inputs = [];
+      const fields = p.type === "expr" ? [{label: p.label}] : p.fields;
+      fields.forEach((f, i) => { const fi = inputField(p, f, i); p.inputs.push(fi); grid.append(fi.wrap); });
+      p.node.append(grid);
+      if (p.type === "expr") p.node.append(el("p", {class:"helper"}, "Type powers with ^ or ², for example <b>3n^2 + n</b> or <b>2(n + 1)</b>."));
+      else p.node.append(el("p", {class:"helper"}, "You can type a number or a calculation, for example <b>4 × 4.5</b> or <b>3/4</b>."));
+      p.err = el("p", {class:"err", "aria-live":"polite"});
+      p.node.append(p.err);
+      const actions = el("div", {class:"actions"});
+      const check = el("button", {class:"btn primary", type:"button"}, "Check");
+      const show = el("button", {class:"btn ghost", type:"button"}, "Show answer");
+      p.showBtn = show;
+      actions.append(check, show);
+      p.node.append(actions);
+      p.fb = el("div", {class:"feedback", "aria-live":"polite"});
+      p.node.append(p.fb);
+
+      check.addEventListener("click", () => {
+        if (state.parts[p.id] && state.parts[p.id].status === "revealed"){
+          p.err.textContent = "You've already revealed this answer, so this part scores 0. Move on to the next part.";
+          return;
+        }
+        const vals = p.inputs.map(fi => fi.input.value.trim());
+        const emptyIdx = vals.findIndex(v => v === "");
+        if (emptyIdx >= 0){ p.err.textContent = "Enter an answer in every box first."; p.inputs[emptyIdx].input.focus(); return; }
+        let res;
+        try { res = grade(p, vals); }
+        catch(e){
+          p.err.textContent = e.message === "hasN"
+            ? "This box needs a number, not an expression with n."
+            : "I couldn't read one of your answers. Use numbers, n, + − × ÷, ^ for powers and brackets.";
+          return;
+        }
+        p.inputs.forEach((fi, i) => { fi.wrap.classList.remove("ok","no"); if (res.fieldOk) fi.wrap.classList.add(res.fieldOk[i] ? "ok" : "no"); });
+        const status = res.earned === p.marks ? "correct" : (res.earned > 0 ? "partial" : "wrong");
+        setPart(p, res.earned, status);
+        if (status === "correct"){ feedback(p, "good", "<b>Correct.</b> " + plural(res.earned) + "." + (res.note ? " " + res.note : "")); lockAnswerButton(p); }
+        else {
+          const notes = (res.notes || []).map(n => "<span>" + n + "</span>").join("");
+          feedback(p, status === "partial" ? "partial" : "bad",
+            "<b>" + (status === "partial" ? res.earned + " of " + plural(p.marks) + "." : "Not yet.") + "</b>" + notes +
+            (p.hint ? "<span class=\"hint\"><b>Hint:</b> " + p.hint + "</span>" : "") +
+            "<span class=\"hint\">Change your answer and check again.</span>");
+        }
+      });
+      show.addEventListener("click", () => {
+        if (!show.classList.contains("armed")){
+          show.classList.add("armed");
+          show.textContent = "Reveal the answer? This part will score 0";
+          return;
+        }
+        show.classList.remove("armed");
+        show.disabled = true;
+        show.textContent = "Answer shown";
+        setPart(p, 0, "revealed");
+        feedback(p, "info", "<b>Answer:</b> " + p.answer);
+      });
+    }
+
+    function grade(p, vals){
+      if (p.type === "num"){
+        const ok = p.fields.map((f, i) => close(readNumber(vals[i]), f.ans, f.tol));
+        const n = ok.filter(Boolean).length;
+        let earned;
+        if (p.each) earned = n;
+        else earned = n === ok.length ? p.marks : 0;
+        return {earned, fieldOk: ok};
+      }
+      if (p.type === "expr"){
+        const r = parse(vals[0]);
+        const ok = p.ns.every(n => { const v = r.f(n); return isFinite(v) && close(v, p.target(n), 1e-6); });
+        const notes = [];
+        if (!ok && !r.usesN && p.needsN !== false) notes.push("Your rule should include n, so it gives a different value at each stage.");
+        return {earned: ok ? p.marks : 0, fieldOk:[ok], notes};
+      }
+      if (p.type === "custom"){
+        const nums = vals.map(v => readNumber(v));
+        return p.check(nums);
+      }
+      throw new Error("type");
+    }
+
+    function buildSelf(p){
+      p.err = el("p", {class:"err", "aria-live":"polite"});
+      let ta = null;
+      if (p.type === "self"){
+        const id = spec.id + "-" + p.id + "-text";
+        const lab = el("label", {for:id, class:"sr"}, "Your answer");
+        ta = el("textarea", {id, placeholder: p.placeholder || "Write your answer here."});
+        ta.value = state.inputs[id] || "";
+        ta.addEventListener("input", () => { state.inputs[id] = ta.value; p.err.textContent = ""; persist(); });
+        p.node.append(lab, ta, p.err);
+      }
+      const box = el("div", {class:"checklist"});
+      const model = p.model ? el("div", {class:"model"}, "<span class=\"tag\">MODEL ANSWER</span><div>" + p.model + "</div>") : null;
+      const tally = el("p", {class:"selfscore"});
+      box.append(el("span", {class:"tag"}, "Tick each point your answer includes. Each tick is 1 mark."));
+      const boxes = p.criteria.map((c, i) => {
+        const id = spec.id + "-" + p.id + "-c" + i;
+        const lab = el("label", {for:id});
+        const cb = el("input", {type:"checkbox", id});
+        cb.checked = !!state.inputs[id];
+        lab.append(cb, el("span", null, c));
+        box.append(lab);
+        cb.addEventListener("change", () => { state.inputs[id] = cb.checked; recount(); });
+        return cb;
+      });
+      box.append(tally);
+      p.ta = ta; p.boxes = boxes;
+      function recount(){
+        const n = boxes.filter(b => b.checked).length;
+        tally.textContent = "You've given yourself " + plural(n) + " out of " + p.marks + ".";
+        setPart(p, n, n === 0 ? "self" : (n === p.marks ? "correct" : "partial"));
+      }
+      const reveal = () => {
+        if (model) p.node.append(model);
+        p.node.append(box);
+        recount();
+      };
+      if (p.type === "checklist"){ reveal(); return; }
+      const actions = el("div", {class:"actions"});
+      const btn = el("button", {class:"btn primary", type:"button"}, "Compare with the model answer");
+      actions.append(btn);
+      p.node.append(actions);
+      const already = state.parts[p.id] && state.parts[p.id].opened;
+      btn.addEventListener("click", () => {
+        if (!ta.value.trim()){ p.err.textContent = "Write your answer first, then compare it with the model answer."; ta.focus(); return; }
+        btn.disabled = true; btn.textContent = "Model answer shown below";
+        state.parts[p.id] = Object.assign(state.parts[p.id] || {}, {opened:true});
+        reveal();
+      });
+      if (already){ btn.disabled = true; btn.textContent = "Model answer shown below"; reveal(); }
+    }
+
+    // build sections
+    const main = document.getElementById("ws-questions");
+    spec.sections.forEach(sec => {
+      const s = el("section", {class:"sec"});
+      const head = el("div", {class:"sec-head"});
+      head.append(el("h2", null, sec.heading));
+      if (sec.intro) head.append(el("p", null, sec.intro));
+      s.append(head);
+      sec.parts.forEach(p => {
+        total += p.marks;
+        p.node = el("article", {class:"part", id:"part-" + p.id});
+        const ph = el("div", {class:"part-head"});
+        ph.append(el("span", {class:"part-label"}, "(" + p.id + ")"));
+        ph.append(el("p", {class:"prompt"}, p.prompt));
+        p.marksNode = el("span", {class:"marks"}, plural(p.marks));
+        ph.append(p.marksNode);
+        p.node.append(ph);
+        s.append(p.node);
+        parts.push(p);
+        if (p.type === "self" || p.type === "checklist") buildSelf(p); else buildAuto(p);
+        const ps = state.parts[p.id];
+        if (ps && ps.status && ps.status !== "unchecked"){
+          p.node.dataset.status = ps.status;
+          p.marksNode.textContent = (ps.earned || 0) + " / " + plural(p.marks);
+          if (ps.status === "revealed" && p.showBtn){ p.showBtn.disabled = true; p.showBtn.textContent = "Answer shown"; feedback(p, "info", "<b>Answer:</b> " + p.answer); }
+          if (ps.status === "correct" && p.fb){ feedback(p, "good", "<b>Correct.</b> " + plural(ps.earned) + "."); lockAnswerButton(p); }
+        } else {
+          p.node.dataset.status = "unchecked";
+        }
+      });
+      main.append(s);
+    });
+    updateScore();
+
+    // results summary
+    const strip = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.replace(/\s+/g, " ").trim(); };
+    const STATUS = {correct:"Correct", partial:"Partly correct", wrong:"Not yet correct", revealed:"Answer shown, 0 marks", unchecked:"Not checked yet"};
+    const res = el("section", {class:"sec results", id:"results"});
+    const rh = el("div", {class:"sec-head"});
+    rh.append(el("h2", null, "Copy my results"));
+    rh.append(el("p", null, "When you have finished, add your name and class, copy your results, and paste them where your teacher asks (for example Google Classroom)."));
+    res.append(rh);
+    const rbody = el("div", {class:"part", "data-status":"unchecked"});
+    const who = el("div", {class:"fields"});
+    const mk = (key, label) => {
+      const id = spec.id + "-" + key;
+      const w = el("div", {class:"field"});
+      const inp = el("input", {id, type:"text", autocomplete:"off"});
+      inp.value = state.inputs[id] || "";
+      inp.addEventListener("input", () => { state.inputs[id] = inp.value; persist(); });
+      w.append(el("label", {for:id}, label), inp);
+      who.append(w);
+      return inp;
+    };
+    const nameIn = mk("name", "Your name");
+    const classIn = mk("class", "Class");
+    const rerr = el("p", {class:"err", "aria-live":"polite"});
+    const ractions = el("div", {class:"actions"});
+    const copyBtn = el("button", {class:"btn primary", type:"button"}, "Copy my results");
+    ractions.append(copyBtn);
+    const rmsg = el("div", {class:"feedback", "aria-live":"polite"});
+    const outId = spec.id + "-summary";
+    const outLab = el("label", {for:outId, class:"sr"}, "Your results summary");
+    const outBox = el("textarea", {id:outId, readonly:"", class:"summary"});
+    outBox.hidden = true;
+    rbody.append(who, rerr, ractions, rmsg, outLab, outBox);
+    res.append(rbody);
+    main.append(res);
+
+    function summary(){
+      let earned = 0;
+      parts.forEach(p => { earned += (state.parts[p.id] && state.parts[p.id].earned) || 0; });
+      const date = new Date().toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
+      const L = [];
+      L.push(spec.title + " \u2014 results");
+      L.push("Name: " + nameIn.value.trim());
+      L.push("Class: " + classIn.value.trim());
+      L.push("Date: " + date);
+      L.push("Score: " + earned + " / " + total + " marks");
+      spec.sections.forEach(sec => {
+        L.push("");
+        L.push(strip(sec.heading).toUpperCase());
+        sec.parts.forEach(p => {
+          const ps = state.parts[p.id] || {};
+          const e = ps.earned || 0;
+          const self = p.type === "self" || p.type === "checklist";
+          let status = self ? (p.boxes && p.boxes.some(b => b.checked) ? "Self-marked" : (p.ta && !p.ta.value.trim() ? "Not attempted" : "Self-marked, nothing ticked")) : (STATUS[ps.status || "unchecked"] || "Not checked yet");
+          L.push("(" + p.id + ") " + e + "/" + p.marks + " \u00b7 " + status + " \u00b7 " + strip(p.prompt));
+          if (!self && p.inputs){
+            const labels = p.type === "expr" ? [p.label] : p.fields.map(f => f.label);
+            if (p.inputs.some(fi => fi.input.value.trim())){
+              const vals = p.inputs.map((fi, i) => { const lab = strip(labels[i]); return lab + (/=$/.test(lab) ? " " : ": ") + (fi.input.value.trim() || "(blank)"); });
+              L.push("    " + vals.join("; "));
+            }
+          }
+          if (p.ta && p.ta.value.trim()) L.push("    Answer: " + p.ta.value.trim().replace(/\n+/g, " / "));
+          if (p.boxes){
+            const ticked = p.criteria.filter((c, i) => p.boxes[i].checked);
+            if (ticked.length) L.push("    Ticked: " + ticked.join("; "));
+          }
+        });
+      });
+      return L.join("\n");
+    }
+    copyBtn.addEventListener("click", async () => {
+      rerr.textContent = "";
+      if (!nameIn.value.trim()){ rerr.textContent = "Enter your name first, so your teacher knows whose results these are."; nameIn.focus(); return; }
+      const text = summary();
+      outBox.value = text; outBox.hidden = false;
+      outBox.style.height = "auto"; outBox.style.height = Math.min(outBox.scrollHeight + 4, 520) + "px";
+      try {
+        await navigator.clipboard.writeText(text);
+        rmsg.className = "feedback good";
+        rmsg.innerHTML = "<b>Copied.</b> Paste your results where your teacher asked. A copy is shown below.";
+      } catch(e){
+        outBox.focus(); outBox.select();
+        rmsg.className = "feedback partial";
+        rmsg.innerHTML = "<b>Your browser blocked copying.</b> Your results are selected below: press Ctrl+C (or \u2318+C on a Mac) to copy them.";
+      }
+    });
+
+    // reset
+    const reset = document.getElementById("reset");
+    reset.addEventListener("click", () => {
+      if (!reset.classList.contains("armed")){
+        reset.classList.add("armed"); reset.textContent = "Clear all answers? Click again";
+        setTimeout(() => { reset.classList.remove("armed"); reset.textContent = "Start again"; }, 4000);
+        return;
+      }
+      st.clear(); location.reload();
+    });
+  }
+
+  global.WS = {initWorksheet, parse, readNumber, close, exprMatches};
+})(window);
+
+</script>
+<script>
+const close = WS.close;
+const COMM_CRITERIA = [
+  "My working shows one step per line, and every “=” is a true statement",
+  "I defined my variables (what D and n stand for) and explained each step in words"
+];
+const SPEC = {
+  id: "task4",
+  title: "Diagonals of polygons",
+  kicker: "INVESTIGATION 4 · CRITERION B · EXTENDED",
+  intro: "A diagonal is a straight line joining two vertices of a polygon that are <strong>not</strong> next to each other. Investigate the number of diagonals, <i>D</i>, in a polygon with <i>n</i> sides. Move the control to change the polygon.",
+  stageLabel: "Sides n",
+  stageMin: 3, stageMax: 8, stageStart: 5,
+  draw(n){
+    const cx = 165, cy = 140, r = 112, a0 = -Math.PI/2;
+    const V = Array.from({length:n}, (_, k) => [cx + r*Math.cos(a0 + 2*Math.PI*k/n), cy + r*Math.sin(a0 + 2*Math.PI*k/n)]);
+    const f = p => p[0].toFixed(1) + "," + p[1].toFixed(1);
+    let s = `<polygon points="${V.map(f).join(" ")}" fill="var(--paper)" fill-opacity="0.6" stroke="var(--ink)" stroke-width="1.6"/>`;
+    for (let a = 0; a < n; a++) for (let b = a + 2; b < n; b++){
+      if (a === 0 && b === n - 1) continue;
+      if (a === 0) continue;
+      s += `<line x1="${V[a][0].toFixed(1)}" y1="${V[a][1].toFixed(1)}" x2="${V[b][0].toFixed(1)}" y2="${V[b][1].toFixed(1)}" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="5 4"/>`;
+    }
+    for (let b = 2; b < n - 1; b++) s += `<line x1="${V[0][0].toFixed(1)}" y1="${V[0][1].toFixed(1)}" x2="${V[b][0].toFixed(1)}" y2="${V[b][1].toFixed(1)}" stroke="var(--tri)" stroke-width="2.6"/>`;
+    V.forEach((p, k) => { s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${k === 0 ? 6 : 4}" fill="${k === 0 ? "var(--tri)" : "var(--ink)"}"/>`; });
+    return `<svg viewBox="0 0 330 280" role="img" aria-label="A polygon with ${n} sides and all of its diagonals drawn">${s}</svg>`;
+  },
+  caption: n => `A polygon with ${n} sides. The solid lines are the diagonals from the highlighted vertex; the dashed lines are the other diagonals.`,
+  legend: `<span><i style="background:var(--tri)"></i>Diagonals from one vertex</span><span><i style="background:var(--accent)"></i>Other diagonals</span>`,
+  table: `<table class="data"><thead><tr><th>Sides <i>n</i></th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody>
+    <tr><th>Diagonals <i>D</i></th><td>0</td><td>2</td><td>5</td><td>9</td><td class="q">(a)</td><td class="q">(a)</td><td class="q">(b)</td><td class="q">(b)</td></tr></tbody></table>`,
+  sections: [
+    { heading: "Part A · Count, predict and spot patterns",
+      intro: "Use the control to draw each polygon. Count carefully: every diagonal has two ends.",
+      parts: [
+        { id:"a", type:"num", marks:2, each:true, prompt:"Use the diagram to <span class=\"cmd\">write down</span> the number of diagonals for polygons with 7 and 8 sides.",
+          fields:[{label:"D when n = 7", ans:14},{label:"D when n = 8", ans:20}],
+          hint:"Count the solid diagonals from one vertex first. Then move round the polygon, counting only diagonals you haven't already counted.",
+          answer:"D = 14 when n = 7, and D = 20 when n = 8." },
+        { id:"b", type:"num", marks:2, each:true, prompt:"<span class=\"cmd\">Predict</span> the number of diagonals for polygons with 9 and 10 sides.",
+          fields:[{label:"D when n = 9", ans:27},{label:"D when n = 10", ans:35}],
+          hint:"The differences of D are 2, 3, 4, 5, 6. What comes next?",
+          answer:"D = 27 when n = 9, and D = 35 when n = 10." },
+        { id:"c", type:"self", marks:2, prompt:"<span class=\"cmd\">Identify</span> two patterns for <i>D</i>.",
+          criteria:["Pattern 1 is described in words and uses numbers from the table",
+                     "Pattern 2 is a different pattern, also described with numbers"],
+          model:"• The differences 2, 3, 4, 5, 6 increase by 1 each time, so the second difference is constant.<br>• Each value of D is 1 less than a triangular number: 0 = 1 − 1, 2 = 3 − 1, 5 = 6 − 1, 9 = 10 − 1, 14 = 15 − 1.<br>• The number of diagonals from one vertex is always n − 3." }
+      ]},
+    { heading: "Part B · Rule, verification and justification",
+      intro: "Each part below is one bullet of the exam-style open question.",
+      parts: [
+        { id:"d", type:"expr", marks:3, prompt:"<span class=\"cmd\">Determine</span> the general rule for <i>D</i> in terms of <i>n</i>.",
+          label:"D =", target: n => n*(n-3)/2, ns:[3,4,5,6,7,8,9,10],
+          hint:"The second difference is 1, so the number in front of n² is ½. Or: how many diagonals come from each vertex, and how many times is each diagonal counted?",
+          answer:"D = n(n − 3)/2, which is the same as ½n² − 1.5n" },
+        { id:"e", type:"custom", marks:3, prompt:"<span class=\"cmd\">Test and verify</span> your rule. Choose a polygon with <strong>11 or more</strong> sides. Every pair of vertices is joined by either a side or a diagonal, so find D by counting pairs, then compare with your rule.",
+          fields:[{label:"Number of sides n you chose"},{label:"Pairs of vertices: n(n − 1) ÷ 2"},{label:"Number of sides"},{label:"D = pairs − sides"},{label:"D from your rule"}],
+          check([n, pairs, sides, dm, dr]){
+            if (!(Number.isInteger(n) && n >= 11)) return {earned:0, fieldOk:[false,false,false,false,false], notes:["Choose a whole number of sides, 11 or more, so it isn't in the table."]};
+            const P = n*(n-1)/2, Dt = n*(n-3)/2;
+            const a = close(pairs, P) && close(sides, n), b = close(dm, P - n), c = close(dr, Dt);
+            const notes = [];
+            if (!a) notes.push("Each vertex pairs with n − 1 others, and each pair is counted twice, so there are n(n − 1) ÷ 2 pairs. A polygon with n sides has n sides.");
+            if (!b) notes.push("D by this method is the number of pairs minus the number of sides.");
+            if (!c) notes.push("Your rule doesn't give the right value for this polygon.");
+            return {earned:(a?1:0)+(b?1:0)+(c?1:0), fieldOk:[true, close(pairs,P), close(sides,n), b, c], notes};
+          },
+          answer:"For example, n = 12: pairs = 12 × 11 ÷ 2 = 66, sides = 12, so D = 66 − 12 = 54. Rule: 12 × 9 ÷ 2 = 54. They match." },
+        { id:"f", type:"self", marks:3, prompt:"<span class=\"cmd\">Justify</span> your rule: explain why it must work for every polygon.",
+          criteria:["I explained that each vertex has diagonals to n − 3 other vertices (not itself and not its two neighbours)",
+                     "I explained that n × (n − 3) counts every diagonal twice, once from each end",
+                     "I concluded that D = n(n − 3)/2"],
+          model:"A polygon with n sides has n vertices. From each vertex, a diagonal can go to every other vertex except itself and its two neighbours, so there are n − 3 diagonals from each vertex.<br>Counting from every vertex gives n(n − 3), but this counts each diagonal twice, once from each end.<br>So D = n(n − 3)/2 for every polygon." },
+        { id:"g", type:"checklist", marks:2, prompt:"<span class=\"cmd\">Communication.</span> Look back at your answers in Part B.", criteria: COMM_CRITERIA }
+      ]}
+  ]
+};
+
+WS.initWorksheet(SPEC);
+</script>
+</body>
+</html>

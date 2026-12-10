@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYP Maths Investigations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one centred column; a row of four investigation cards that wraps to one column on phones */
+  --bg:#eef2f5; --paper:#ffffff; --ink:#17222d; --muted:#566573; --line:#d5dde4;
+  --accent:#0d6276; --accent-ink:#ffffff; --accent-soft:#e1eff2;
+  --display:"Bricolage Grotesque", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f151b; --paper:#172029; --ink:#e4ebf1; --muted:#9aa9b7; --line:#2b3846;
+    --accent:#5cc1d4; --accent-ink:#0b1a20; --accent-soft:#15303a; color-scheme: dark; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding:44px 0 20px}
+.kicker{font-size:.82rem;font-weight:700;color:var(--accent);letter-spacing:.06em;margin:0 0 8px}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-0.01em}
+h1{font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.1}
+h2{font-size:1.3rem;margin-bottom:12px}
+h3{font-size:1.15rem}
+header p.lede{margin:14px 0 0;max-width:66ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;padding:12px 0 8px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card .num{font-family:var(--display);font-size:.9rem;color:var(--accent)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card .meta{font-size:.85rem;font-weight:700;color:var(--ink)}
+.actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:6px}
+.btn{display:block;text-align:center;font-weight:700;text-decoration:none;border-radius:8px;padding:10px 14px;border:1.5px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{color:var(--accent);background:transparent}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;margin:26px 0}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+ol.steps b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.notes p{margin:0;color:var(--muted)}
+footer{color:var(--muted);font-size:.9rem;padding:10px 0 40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="kicker">MYP MATHEMATICS · CRITERION B</p>
+  <h1>Maths investigations</h1>
+  <p class="lede">Four practice investigations for the MYP e-Assessment. Each one checks your number answers and rules as you go, and shows a model answer for the written parts so you can mark them yourself.</p>
+</header>
+
+<div class="grid">
+  <article class="card">
+    <span class="num">Investigation 1</span>
+    <h3>Octagons in rectangles</h3>
+    <p>Cut triangles from the corners of a rectangle and find a rule for what is left. Closest to the exam's Question 8.</p>
+    <span class="meta">25 marks · quadratic rule</span>
+    <div class="actions">
+      <a class="btn primary" href="octagons-in-rectangles.html">Start investigation</a>
+      <a class="btn ghost" href="octagons-in-rectangles-worksheet.pdf">Printable worksheet (PDF)</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="num">Investigation 2</span>
+    <h3>The painted cube</h3>
+    <p>Dip a cube in paint and count how many small cubes have 3, 2, 1 or 0 painted faces. Ends with a proof.</p>
+    <span class="meta">27 marks · four rules and a proof</span>
+    <div class="actions">
+      <a class="btn primary" href="painted-cube.html">Start investigation</a>
+      <a class="btn ghost" href="painted-cube-worksheet.pdf">Printable worksheet (PDF)</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="num">Investigation 3</span>
+    <h3>Shrinking triangles</h3>
+    <p>Split triangles again and again. The differences never settle, so you'll need a different kind of rule.</p>
+    <span class="meta">20 marks · exponential rule</span>
+    <div class="actions">
+      <a class="btn primary" href="shrinking-triangles.html">Start investigation</a>
+      <a class="btn ghost" href="shrinking-triangles-worksheet.pdf">Printable worksheet (PDF)</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="num">Investigation 4</span>
+    <h3>Diagonals of polygons</h3>
+    <p>Count the diagonals of polygons and explain the rule by counting. A good place to practise justifying.</p>
+    <span class="meta">17 marks · justify by counting</span>
+    <div class="actions">
+      <a class="btn primary" href="diagonals-of-polygons.html">Start investigation</a>
+      <a class="btn ghost" href="diagonals-of-polygons-worksheet.pdf">Printable worksheet (PDF)</a>
+    </div>
+  </article>
+</div>
+
+<section class="panel">
+  <h2>How to answer an investigation</h2>
+  <ol class="steps">
+    <li><b>Predict.</b> Extend the table and say how you found each value.</li>
+    <li><b>Two patterns.</b> Describe each one in words, with numbers from the table.</li>
+    <li><b>General rule.</b> Show how you found it, and say what each letter means.</li>
+    <li><b>Test and verify.</b> Use a new stage, and check it from the diagram too.</li>
+    <li><b>Justify.</b> Explain why the rule works for every n.</li>
+  </ol>
+</section>
+
+<section class="notes">
+  <div>
+    <h2>Your answers</h2>
+    <p>Your answers are saved only in the browser you use. Nothing is sent anywhere. When you finish, use <b>Copy my results</b> at the bottom of the investigation and paste them where your teacher asks.</p>
+  </div>
+  <div>
+    <h2>Which one first?</h2>
+    <p>Start with Investigation 4 to practise justifying, then Investigation 1. Investigations 3 and 2 are the most challenging.</p>
+  </div>
+</section>
+</div>
+<footer><div class="wrap">MYP Mathematics · Practice investigations</div></footer>
+</body>
+</html>
