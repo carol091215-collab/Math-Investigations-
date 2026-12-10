@@ -1,1 +1,1 @@
-# Math-Investigations-
+# Math-Investigations
